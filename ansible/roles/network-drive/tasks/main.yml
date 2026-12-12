@@ -1,0 +1,81 @@
+---
+- name: Install rclone and FUSE
+  ansible.builtin.apt:
+    name:
+      - rclone
+      - fuse3
+    state: present
+    update_cache: true
+
+- name: Check that the controller has an rclone config
+  ansible.builtin.stat:
+    path: "{{ rclone_config_source }}"
+  delegate_to: localhost
+  become: false
+  register: controller_rclone_config
+  run_once: true
+
+- name: Require an rclone config on the controller
+  ansible.builtin.assert:
+    that:
+      - controller_rclone_config.stat.exists
+      - controller_rclone_config.stat.isreg
+    fail_msg: >-
+      No rclone config found at {{ rclone_config_source }} on the controller.
+      Configure and test the remote there before running this playbook.
+  run_once: true
+
+- name: Create mount and rclone directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "{{ item.mode }}"
+  loop:
+    - path: "{{ mount_path }}"
+      mode: "0755"
+    - path: /root/.config/rclone
+      mode: "0700"
+    - path: "{{ rclone_cache_dir }}"
+      mode: "0700"
+
+- name: Copy the controller's rclone config to Proxmox
+  ansible.builtin.copy:
+    src: "{{ rclone_config_source }}"
+    dest: /root/.config/rclone/rclone.conf
+    owner: root
+    group: root
+    mode: "0600"
+    decrypt: true
+  no_log: true
+  notify: Restart rclone mount
+
+- name: Install rclone mount systemd unit
+  ansible.builtin.template:
+    src: rclone-proton-mount.service.j2
+    dest: "/etc/systemd/system/{{ systemd_unit_name }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart rclone mount
+
+- name: Enable and start rclone mount
+  ansible.builtin.systemd:
+    name: "{{ systemd_unit_name }}"
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Verify the rclone mount is active
+  ansible.builtin.command:
+    argv:
+      - mountpoint
+      - -q
+      - "{{ mount_path }}"
+  register: rclone_mount_status
+  changed_when: false
+  retries: 10
+  delay: 3
+  until: rclone_mount_status.rc == 0
+  when: not ansible_check_mode

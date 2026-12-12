@@ -1,0 +1,6 @@
+---
+- name: Restart rclone mount
+  ansible.builtin.systemd:
+    name: "{{ systemd_unit_name }}"
+    state: restarted
+    daemon_reload: true

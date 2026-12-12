@@ -1,0 +1,9 @@
+---
+rclone_remote_name: proton
+rclone_config_source: "{{ lookup('env', 'HOME') }}/.config/rclone/rclone.conf"
+
+mount_path: /mnt/proton-drive
+vfs_cache_mode: full
+rclone_cache_dir: /var/cache/rclone
+
+storage_name: proton-drive

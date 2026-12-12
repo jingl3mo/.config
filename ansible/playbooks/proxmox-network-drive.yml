@@ -1,0 +1,26 @@
+---
+- name: Configure Proton Drive backup storage on Proxmox
+  hosts: proxmox
+  become: true
+  gather_facts: true
+
+  pre_tasks:
+    - name: Require a Debian-based Proxmox host
+      ansible.builtin.assert:
+        that:
+          - ansible_os_family == "Debian"
+        fail_msg: This playbook targets a Debian-based Proxmox VE host.
+
+  roles:
+    - network-drive
+
+  tasks:
+    - name: Add Proxmox directory storage for backups
+      ansible.builtin.blockinfile:
+        path: /etc/pve/storage.cfg
+        marker: "# {mark} ANSIBLE MANAGED {{ storage_name }}"
+        block: |
+          dir: {{ storage_name }}
+                  path {{ mount_path }}
+                  content backup
+                  is_mountpoint 1

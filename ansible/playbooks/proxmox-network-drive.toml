@@ -6,8 +6,8 @@ hosts = "proxmox"
 become = true
 
 [task.vars_files]
-01_group_vars = "/home/jinglemo/.config/ansible/group_vars/all.toml"
-02_role_defaults = "/home/jinglemo/.config/ansible/roles/network-drive/defaults/main.toml"
+01_group_vars = "../group_vars/all.toml"
+02_role_defaults = "../roles/network-drive/defaults/main.toml"
 
 [task.tasks]
 [[task.tasks]]

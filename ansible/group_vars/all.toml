@@ -1,0 +1,38 @@
+# Group variables for Ansible network drive setup
+
+# User context
+ansible_user = "root"
+ansible_user_id = "1000"
+ansible_user_gid = "1000"
+
+# Rclone configuration options
+# During initial setup, you'll be prompted to select backend type
+# Options: protondrive, s3, gdrive, dropbox, etc.
+rclone_remote_type = "protondrive"
+
+# Remote name as configured in rclone (Proton Drive)
+rclone_remote_name = "proton"
+
+# Mount point configuration - Proton Drive specific
+mount_path = "/mnt/proton-drive"
+
+# FUSE cache mode - 'full' recommended for Proxmox backup compatibility
+vfs_cache_mode = "full"
+
+# App version string for rclone (important for Proton auth)
+rclone_app_version = "proxmox-backup/1.0"
+
+# Storage configuration for Proxmox
+storage_name = "proton-drive"
+storage_content = "[vm|iso|backup]"
+
+# Option B: Pre-configured rclone config
+# Set this to true to skip interactive rclone config
+rclone_config_interactive = false
+
+# If not interactive, specify path to pre-existing rclone config
+# (will be copied to user's .config/rclone/ directory)
+rclone_conf_source = "files/rclone.conf"
+
+# Systemd configuration
+systemd_unit_name = "rclone-proton-mount.service"

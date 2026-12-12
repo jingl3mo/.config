@@ -1,0 +1,18 @@
+[Unit]
+Description=Proton Drive FUSE Mount for Proxmox
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/rclone mount {{ rclone_remote_name }}: {{ mount_path }} \
+  --vfs-cache-mode {{ vfs_cache_mode }} \
+  --daemon \
+  --uid {{ ansible_user_id }} \
+  --gid {{ ansible_user_gid }} \
+  --umask 0022
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

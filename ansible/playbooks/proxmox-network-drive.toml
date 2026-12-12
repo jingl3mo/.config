@@ -1,0 +1,32 @@
+# TOML playbook for Proton Drive network mount
+# Ansible can parse TOML playbooks since version 2.4
+
+[task]
+hosts = "proxmox"
+become = true
+
+[task.vars_files]
+01_group_vars = "/home/jinglemo/.config/ansible/group_vars/all.toml"
+02_role_defaults = "/home/jinglemo/.config/ansible/roles/network-drive/defaults/main.toml"
+
+[task.tasks]
+[[task.tasks]]
+name = "Include network drive role"
+ansible.builtin.include_role = "name: network-drive"
+
+[[task.tasks]]
+name = "Add proton drive storage to PVE"
+ansible.builtin.lineinfile = {
+    path = "/etc/pve/storage.cfg",
+    line = """
+{{ storage_name }}:
+    type: dir
+    path {{ mount_path }}
+    content {{ storage_content }}
+""",
+    create = true
+}
+
+[[task.tasks]]
+name = "Reload PVE config"
+ansible.builtin.command = "pvesm refresh"

@@ -4,5 +4,5 @@ nvim/ftplugin/java.lua
 opencode/node_modules/
 opencode/package*.json
 sh/work.sh
-**/*/rclone.conf
+**/*/rclones.conf
 

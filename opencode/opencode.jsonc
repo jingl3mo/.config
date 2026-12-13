@@ -6,6 +6,13 @@
     "openrouter": {
       "models": {
         "openrouter/auto-code": {
+          "options": {
+            "plugins": [{
+              "id": "auto-router",
+              "excluded_models": ["openai/*"],
+              "cost_tier": "medium"
+            }]
+          }
         }
       }
     }

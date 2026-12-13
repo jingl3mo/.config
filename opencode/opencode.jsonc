@@ -2,6 +2,14 @@
   "$schema": "https://opencode.ai/config.json",
   "autoupdate": "notify",
   "default_agent": "plan",
+  "provider": {
+    "openrouter": {
+      "models": {
+        "openrouter/auto-code": {
+        }
+      }
+    }
+  },
   "permission": {
     "edit": "ask",
     "webfetch": "deny",

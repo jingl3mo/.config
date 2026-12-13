@@ -9,7 +9,8 @@
           "options": {
             "plugins": [{
               "id": "auto-router",
-              "excluded_models": ["openai/*"]
+              "excluded_models": ["openai/*"],
+              "cost_tier": "medium"
             }]
           }
         }

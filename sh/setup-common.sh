@@ -8,7 +8,7 @@ CURRENT_SHELL="$(basename "$SHELL")"
 tmpdir=$(mktemp -d)
 
 # Check prerequisiets
-for prereq in curl zsh; do
+for prereq in curl zsh jq; do
     if ! command -v $prereq >/dev/null 2>&1; then
         echo "Error: $prereq is not installed. Please install $prereq first."
         exit 1
